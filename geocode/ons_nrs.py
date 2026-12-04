@@ -81,30 +81,13 @@ class ONS_NRS:
             "once)"
         )
         ons_url = {
-            "2011": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/LSOA_Dec_2011_PWC_in_England_and_Wales_2022/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
-            "2021": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/LSOA_PopCentroids_EW_2021_V4/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson",
+            "2011": "https://services-eu1.arcgis.com/6BsumkdKnml1ntNV/arcgis/rest/services/2011_LSOA_Population_Weighted_Centroid/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson",
+            "2021": "https://services-eu1.arcgis.com/6BsumkdKnml1ntNV/arcgis/rest/services/2021_LSOA_Population_Weighted_Centroid/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson",
         }
-        pages = utils._fetch_from_ons_api(
-            ons_url["2011"], proxies=self.proxies, ssl_verify=self.ssl_verify
+
+        engwales_lookup = pd.concat(
+            [self._fetch_llsoa_centroids(ons_url[year]) for year in ("2011", "2021")]
         )
-        engwales_lookup_2011 = {
-            f["properties"]["lsoa11cd"]: tuple(f["geometry"]["coordinates"][::-1])
-            for page in pages
-            for f in page["features"]
-        }
-        engwales_lookup_2011 = pd.DataFrame(engwales_lookup_2011).transpose()
-        engwales_lookup_2011.columns = ["latitude", "longitude"]
-        pages = utils._fetch_from_ons_api(
-            ons_url["2021"], proxies=self.proxies, ssl_verify=self.ssl_verify
-        )
-        engwales_lookup_2021 = {
-            f["properties"]["LSOA21CD"]: tuple(f["geometry"]["coordinates"][::-1])
-            for page in pages
-            for f in page["features"]
-        }
-        engwales_lookup_2021 = pd.DataFrame(engwales_lookup_2021).transpose()
-        engwales_lookup_2021.columns = ["latitude", "longitude"]
-        engwales_lookup = pd.concat([engwales_lookup_2011, engwales_lookup_2021])
         # keep latest version of LLSOA where duplicates exist
         engwales_lookup = engwales_lookup[
             ~engwales_lookup.index.duplicated(keep="last")
@@ -178,8 +161,8 @@ class ONS_NRS:
             "done once)"
         )
         ons_url = {
-            "2011": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Lower_Layer_Super_Output_Areas_Dec_2011_Boundaries_Full_Extent_BFE_EW_V3_2022/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson",
-            "2021": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BFC_V10/FeatureServer/0/query?outFields=*&where=1%3D1&f=geojson",
+            "2011": "https://services-eu1.arcgis.com/6BsumkdKnml1ntNV/arcgis/rest/services/2011_LSOA_Boundary/FeatureServer/3/query?outFields=*&where=1%3D1&f=geojson",
+            "2021": "https://services-eu1.arcgis.com/6BsumkdKnml1ntNV/arcgis/rest/services/2021_LSOA_Boundary/FeatureServer/1/query?outFields=*&where=1%3D1&f=geojson",
         }
         pages = utils._fetch_from_ons_api(
             ons_url[version], proxies=self.proxies, ssl_verify=self.ssl_verify
@@ -187,7 +170,7 @@ class ONS_NRS:
         return gpd.GeoDataFrame(
             {
                 "llsoa11cd": [
-                    feature["properties"][f"LSOA{version[-2:]}CD"]
+                    feature["properties"]["CODE"]
                     for page in pages
                     for feature in page["features"]
                 ],
@@ -561,3 +544,17 @@ class ONS_NRS:
             )
         except KeyError:
             return None, None
+
+    def _fetch_llsoa_centroids(self, url: str) -> pd.DataFrame:
+        """Fetch ONS dataset and return a LLSOA-indexed lat/lon DataFrame."""
+        pages = utils._fetch_from_ons_api(
+            url, proxies=self.proxies, ssl_verify=self.ssl_verify
+        )
+        records = {
+            f["properties"]["CODE"]: f["geometry"]["coordinates"][::-1]
+            for page in pages
+            for f in page["features"]
+        }
+        return pd.DataFrame.from_dict(
+            records, orient="index", columns=["latitude", "longitude"]
+        )
