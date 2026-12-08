@@ -4,7 +4,7 @@ Unit tests for the Geocode library.
 
 .. code:: console
 
-    $ python -m unittest Tests.test_geocode
+    $ python -m unittest tests.test_geocode
 
 Jamie Taylor & Ethan Jones 2020-05-22
 """

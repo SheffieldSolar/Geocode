@@ -297,7 +297,7 @@ geocode --clear-cache
 
 ```
 >> cd <root-dir>
->> python -m unittest Tests.test_geocode
+>> python -m unittest tests.test_geocode
 ```
 
 ## Appendix
