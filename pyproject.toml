@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "geocode-ss"
-version = "1.7.1"
+version = "1.7.2"
 description = "Geocode postcodes, addresses or LLSOA using the Code Point Open database and GMaps API."
 readme = "README.md"
 requires-python = ">=3.11"
