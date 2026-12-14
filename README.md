@@ -20,7 +20,7 @@ Geocode various geographical entities including postcodes and LLSOAs. Reverse-ge
 
 ## How do I get set up?
 
-Developed and tested with Python 3.12, should work for 3.11+.
+Recently refreshed with Python 3.14, should work for 3.11+.
 
 Make sure you have Git installed - [Download Git](https://git-scm.com/downloads)
 
@@ -297,7 +297,7 @@ geocode --clear-cache
 
 ```
 >> cd <root-dir>
->> python -m unittest Tests.test_geocode
+>> uv run pytest tests/
 ```
 
 ## Appendix

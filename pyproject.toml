@@ -1,0 +1,92 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geocode-ss"
+version = "1.7.1"
+description = "Geocode postcodes, addresses or LLSOA using the Code Point Open database and GMaps API."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE*"]
+authors = [
+    { name = "Jamie Taylor", email = "jamie.taylor@sheffield.ac.uk" },
+]
+keywords = ["geocode"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: System Administrators",
+    "Topic :: Database :: Database Engines/Servers",
+    "Topic :: Utilities",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "numpy",
+    "pandas",
+    "googlemaps",
+    "requests",
+    "shapely",
+    "pyshp",
+    "pyproj",
+    "geopandas",
+    "py7zr",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pylint",
+    "sphinx",
+    "numpydoc",
+    "sphinx_rtd_theme",
+]
+
+[dependency-groups]
+dev = [
+    "pylint",
+    "sphinx",
+    "numpydoc",
+    "sphinx_rtd_theme",
+    "pre-commit",
+    "pytest",
+]
+
+[project.urls]
+Homepage = "https://github.com/SheffieldSolar/Geocode"
+Download = "https://github.com/SheffieldSolar/Geocode/releases"
+
+[project.scripts]
+geocode = "geocode.geocode:main"
+latlons2llsoa = "geocode.latlons2llsoa:main"
+latlons2gsp = "geocode.latlons2gsp:main"
+postcodes2latlon = "geocode.postcodes2latlon:main"
+bng2latlon = "geocode.bng2latlon:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["geocode*"]
+exclude = ["contrib*", "docs*", "Docs*", "tests*"]
+
+[tool.setuptools.package-data]
+"geocode.ons" = [
+    "constituency_centroids.psv",
+    "constituency_centroids_Dec2020.psv",
+    "lad_centroids_May2021.psv",
+    "nrs_2011.7z",
+    "nrs_2021.7z",
+    "PCD_OA_LSOA_MSOA_LAD_MAY22_UK_LU.7z",
+]
+"geocode.code_point_open" = [
+    "codepo_gb.zip",
+]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["*.p", "sample_*.txt"]
