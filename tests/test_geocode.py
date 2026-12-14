@@ -4,7 +4,7 @@ Unit tests for the Geocode library.
 
 .. code:: console
 
-    $ python -m unittest Tests.test_geocode
+    $ python -m unittest tests.test_geocode
 
 Jamie Taylor & Ethan Jones 2020-05-22
 """
@@ -41,7 +41,7 @@ class geocodeTestCase(unittest.TestCase):
             geo.force_setup()
         cache_dir = geo.cache_manager.cache_dir
         assert cache_dir.is_dir()
-        assert len([c for c in cache_dir.glob("*.p") if "gmaps" not in c.name]) == 17
+        assert len([c for c in cache_dir.glob("*.p") if "gmaps" not in c.name]) == 18
 
     def test_force_setup_without_external_api_calls(self):
         """Test the `force_setup()` method with mocked components."""
@@ -164,8 +164,8 @@ class geocodeTestCase(unittest.TestCase):
         llsoas = [
             "E01012082",
             "E01011214",
-            "E01002050",
-            "W01000323",
+            "E01002053",
+            "W01000324",
             "S00101253",
             "S01008087",
             "S01020873",
@@ -173,8 +173,8 @@ class geocodeTestCase(unittest.TestCase):
         centroids = [
             (54.5477949315505, -1.19562636315068),
             (53.6669451917253, -1.70300404181518),
-            (51.5787798943552, -0.06847625193368),
-            (53.2072680650806, -3.13215047150594),
+            (51.5770268353375, -0.0770392639108932),
+            (53.1880543715831, -3.13234373320939),
             (55.9449262044360, -4.33345100983174),
             (55.9183658877035, -4.21934323024909),
             (55.9341580155129, -3.46004249282003),

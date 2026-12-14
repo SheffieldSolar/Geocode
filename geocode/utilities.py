@@ -466,6 +466,15 @@ def read_csv_from_7z(archive_path: Path, file_to_read: str, **kwargs):
         The extracted CSV file as a DataFrame.
     """
 
+    class InMemoryBuffer(io.BytesIO):
+        """
+        A BytesIO buffer that ignores `close()` so py7zr does not discard
+        the extracted bytes before they can be read.
+        """
+
+        def close(self):
+            pass
+
     class InMemoryFactory:
         """
         A factory for py7zr to extract files into memory rather than to disk.
@@ -475,7 +484,7 @@ def read_csv_from_7z(archive_path: Path, file_to_read: str, **kwargs):
             self.files = {}
 
         def create(self, filename):
-            buffer = io.BytesIO()
+            buffer = InMemoryBuffer()
             self.files[filename] = buffer
             return buffer
 
